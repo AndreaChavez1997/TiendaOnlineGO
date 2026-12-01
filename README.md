@@ -17,6 +17,53 @@ El sistema se organiza en paquetes independientes según su responsabilidad:
 
 ---
 
+## Diagrama de Flujo del Sistema
+
+```mermaid
+flowchart TD
+    Inicio([Inicio: main.go]) --> Init[Inicializar Gestores, Inventario y Datos Base]
+    Init --> Login[/Ingresar nombre de usuario o 'salir'/]
+    Login --> Salir{¿Es 'salir'?}
+    Salir -- Sí --> Fin([Fin del programa])
+    Salir -- No --> Buscar{¿Usuario existe en map?}
+    Buscar -- No --> ErrorUser[Mostrar error] --> Login
+    Buscar -- Sí --> Sesion[IniciarSesion: activo = true]
+    Sesion --> Rol{¿Rol del Usuario?}
+
+    %% RAMA ADMINISTRADOR
+    Rol -- Administrador --> MenuAdmin[/Menú Administrador/]
+    MenuAdmin --> OpAdmin{Opción}
+    OpAdmin -- 1. Registrar usuario --> RegUser[NewUsuario + Validar + Guardar en map] --> MenuAdmin
+    OpAdmin -- 2. Consultar usuarios --> ListUser[Listar map de usuarios] --> MenuAdmin
+    OpAdmin -- 3. Registrar producto --> RegProd[NewProducto + Validar + Guardar en map] --> MenuAdmin
+    OpAdmin -- 4. Consultar productos --> ListProd[Listar map de inventario] --> MenuAdmin
+    OpAdmin -- 5. Actualizar producto --> ActProd[SetPrecio / SetStock con puntero] --> MenuAdmin
+    OpAdmin -- 6. Eliminar producto --> DelProd[delete en map de inventario] --> MenuAdmin
+    OpAdmin -- 0. Cerrar sesión --> Logout[CerrarSesion: activo = false] --> Login
+
+    %% RAMA CLIENTE
+    Rol -- Cliente --> MenuCli[/Menú Cliente/]
+    MenuCli --> OpCli{Opción}
+    OpCli -- 1. Ver catálogo --> VerCat[ConsultarProductos] --> MenuCli
+    OpCli -- 2. Agregar al carrito --> AddCart[DescontarStock + append al slice Carrito] --> MenuCli
+    OpCli -- 3. Eliminar del carrito --> DelCart[DevolverStock + Rebanar slice Carrito] --> MenuCli
+    OpCli -- 4. Ver carrito --> VerCart[Mostrar items y CalcularTotal] --> MenuCli
+    OpCli -- 5. Generar pedido --> GenPed[Crear Pedido + Vaciar Carrito] --> MenuCli
+    OpCli -- 6. Registrar pago --> SelPago{Método de Pago}
+    
+    %% POLIMORFISMO
+    SelPago -- Tarjeta --> Tarj[PagoTarjeta]
+    SelPago -- Transferencia --> Transf[PagoTransferencia]
+    Tarj --> Poli[[Interfaz MetodoPago:<br/>ProcesarPago + EnviarNotificacionCorreo]]
+    Transf --> Poli
+    Poli --> RegTx[Guardar Transaccion + Pedido Pagado] --> MenuCli
+
+    OpCli -- 7. Consultar envío --> Env[Buscar ID en GestorPagos] --> MenuCli
+    OpCli -- 0. Cerrar sesión --> Logout
+```
+
+---
+
 ## Decisiones de Diseño
 
 ### Elección de Entidades (`structs`)
