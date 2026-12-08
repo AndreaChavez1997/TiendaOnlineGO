@@ -109,3 +109,33 @@ func (p *Pedido) SetEstado(nuevoEstado string) error {
 	p.estado = nuevoEstado
 	return nil
 }
+// NewPedido crea una nueva instancia de Pedido aplicando las mismas
+// validaciones utilizadas en la generación desde el carrito.
+//
+// Este constructor será utilizado por los servicios web de la API
+// para registrar pedidos sin acceder directamente a campos privados.
+func NewPedido(
+	id int,
+	cliente *usuarios.Usuario,
+	total float64,
+) (*Pedido, error) {
+
+	if cliente == nil {
+		return nil, errors.New(
+			"el pedido requiere un cliente válido",
+		)
+	}
+
+	if total <= 0 {
+		return nil, errors.New(
+			"el total debe ser mayor a cero",
+		)
+	}
+
+	return &Pedido{
+		id:       id,
+		cliente:  cliente,
+		total:    total,
+		estado:   "Pendiente de Pago",
+	}, nil
+}

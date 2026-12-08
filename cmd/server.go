@@ -4,6 +4,7 @@ import (
 	"log"
 	"net/http"
 
+	"github.com/AndreaChavez1997/AprendizajeAutonomo1ACH/compras"
 	"github.com/AndreaChavez1997/AprendizajeAutonomo1ACH/handlers"
 	"github.com/AndreaChavez1997/AprendizajeAutonomo1ACH/productos"
 	"github.com/AndreaChavez1997/AprendizajeAutonomo1ACH/usuarios"
@@ -58,17 +59,47 @@ func main() {
 	_ = inventario.RegistrarProducto(p1)
 	_ = inventario.RegistrarProducto(p2)
 
-	// =================================
-	// HANDLERS
-	// =================================
+// =================================
+// PEDIDO DE PRUEBA
+// =================================
+//
+// Se registra un pedido inicial para poder
+// probar los endpoints GET /pedidos y
+// GET /pedido?id=1001.
 
-	usuarioHandler := handlers.NewUsuarioHandler(
-		gestorUsuarios,
-	)
+clientePedido, _ := usuarios.NewUsuario(
+	"ClientePedido",
+	"pedido@correo.com",
+	"Cliente",
+)
 
-	productoHandler := handlers.NewProductoHandler(
-		inventario,
-	)
+pedidoPrueba, _ := compras.NewPedido(
+	1001,
+	clientePedido,
+	75.50,
+)
+
+gestorPedidos.RegistrarPedido(
+	pedidoPrueba,
+)
+
+
+
+	// =================================
+// HANDLERS
+// =================================
+
+usuarioHandler := handlers.NewUsuarioHandler(
+	gestorUsuarios,
+)
+
+productoHandler := handlers.NewProductoHandler(
+	inventario,
+)
+
+pedidoHandler := handlers.NewPedidoHandler(
+	gestorPedidos,
+)
 
 	// =================================
 	// RUTA PRINCIPAL
@@ -188,10 +219,37 @@ func main() {
 	log.Println("PUT    /productos")
 	log.Println("DELETE /productos")
 
+	// =================================
+	// MENSAJES DE INICIO DEL SERVIDOR
+	// =================================
+	//
+	// Estos mensajes muestran los servicios
+	// REST actualmente disponibles.
+
+	log.Println("Servidor iniciado en puerto 8080")
+
+	log.Println("GET    /usuarios")
+	log.Println("POST   /usuarios")
+
+	log.Println("GET    /productos")
+	log.Println("POST   /productos")
+	log.Println("PUT    /productos")
+	log.Println("DELETE /productos")
+
+	log.Println("GET    /pedidos")
+	log.Println("GET    /pedido?id=1001")
+	log.Println("POST   /pedido")
+
+	// =================================
+	// INICIO DEL SERVIDOR HTTP
+	// =================================
+
 	log.Fatal(
 		http.ListenAndServe(
 			":8080",
 			nil,
 		),
 	)
+}
+
 }

@@ -28,6 +28,7 @@ func main() {
 	gestorUsuarios := usuarios.NewGestorUsuarios()
 	inventario := productos.NewInventario()
 	gestorPagos := pagos.NewGestorPagos()
+	gestorPedidos := compras.NewGestorPedidos()
 
 	// Mapa para conservar el carrito individual de cada cliente entre sesiones
 	carritosPorCliente := make(map[string]*compras.Carrito)
@@ -57,6 +58,21 @@ func main() {
 	_ = inventario.RegistrarProducto(p1)
 	_ = inventario.RegistrarProducto(p2)
 	_ = inventario.RegistrarProducto(p3)
+	// =================================
+// PEDIDO DE PRUEBA
+// =================================
+//
+// Se registra un pedido inicial para poder
+// probar los endpoints GET /pedidos y
+// GET /pedido?id=1001.
+
+	pedidoPruebaCliente, _ := usuarios.NewUsuario(
+	"ClientePrueba",
+	"cliente@correo.com",
+	"Cliente",
+)
+
+pedidoPrueba := &compras.Pedido{}
 
 	// Menú principal de inicio de sesión
 	for {

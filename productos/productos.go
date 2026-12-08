@@ -161,3 +161,75 @@ func (inv *Inventario) ObtenerTodos() []*Producto {
 
 	return lista
 }
+
+// =================================
+// PEDIDOS
+// GET /pedidos
+// =================================
+
+http.HandleFunc(
+	"/pedidos",
+	func(
+		w http.ResponseWriter,
+		r *http.Request,
+	) {
+
+		switch r.Method {
+
+		case http.MethodGet:
+
+			pedidoHandler.GetPedidos(
+				w,
+				r,
+			)
+
+		default:
+
+			http.Error(
+				w,
+				"Metodo no permitido",
+				http.StatusMethodNotAllowed,
+			)
+		}
+	},
+)
+
+// =================================
+// PEDIDO POR ID
+// GET /pedido?id=1001
+// =================================
+
+http.HandleFunc(
+	"/pedido",
+	func(
+		w http.ResponseWriter,
+		r *http.Request,
+	) {
+
+		switch r.Method {
+
+		case http.MethodGet:
+
+			pedidoHandler.GetPedidoPorID(
+				w,
+				r,
+			)
+
+		case http.MethodPost:
+
+			pedidoHandler.CrearPedido(
+				w,
+				r,
+			)
+
+		default:
+
+			http.Error(
+				w,
+				"Metodo no permitido",
+				http.StatusMethodNotAllowed,
+			)
+		}
+	},
+)
+
