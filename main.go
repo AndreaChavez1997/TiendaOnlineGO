@@ -14,7 +14,7 @@ import (
 	"github.com/AndreaChavez1997/AprendizajeAutonomo1ACH/usuarios"
 )
 
-// leerTexto lee una línea completa desde la consola (permite espacios en nombres de productos).
+// leerTexto lee una línea completa desde la consola (permite los espacios en nombres de productos).
 func leerTexto(scanner *bufio.Scanner, mensaje string) string {
 	fmt.Print(mensaje)
 	scanner.Scan()
@@ -35,7 +35,7 @@ func main() {
 	pedidos := make(map[int]*compras.Pedido)
 	siguienteIDPedido := 1001
 
-	// Datos iniciales precargados para pruebas rápidas
+	// Datos iniciales precargados para pruebas 
 	andrea, err := usuarios.NewUsuario("Andrea", "andrea@tiendaandy.com", "Administrador")
 	if err != nil {
 		log.Fatal(err)
@@ -58,7 +58,7 @@ func main() {
 	_ = inventario.RegistrarProducto(p2)
 	_ = inventario.RegistrarProducto(p3)
 
-	// Bucle principal de inicio de sesión
+	// Menú principal de inicio de sesión
 	for {
 		fmt.Println("\n==========================================")
 		fmt.Println("   SISTEMA E-COMMERCE: TIENDA ONLINE ANDY ")
@@ -80,7 +80,7 @@ func main() {
 		usuarioActual.IniciarSesion()
 		fmt.Printf("\nBienvenido/a %s | Rol: %s\n", usuarioActual.Nombre(), usuarioActual.Rol())
 
-		// Bifurcación estricta de permisos según el rol
+		// Permisos según el rol
 		if usuarioActual.Rol() == "Administrador" {
 			menuAdministrador(scanner, gestorUsuarios, inventario)
 		} else {
@@ -311,15 +311,15 @@ func menuCliente(
 			if err != nil {
 				fmt.Println("ID inválido.")
 				continue
-			}
+						}
 			if err := gestorPagos.ConsultarEnvio(idPedido); err != nil {
 				fmt.Println("Aviso:", err)
-			}
+						}
 		case "0":
 			fmt.Println("Cerrando sesión de Cliente...")
 			return
-		default:
+			default:
 			fmt.Println("Opción no válida.")
-		}
-	}
+					}
+			}
 }
