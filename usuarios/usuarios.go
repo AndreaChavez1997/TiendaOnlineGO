@@ -7,7 +7,6 @@ import (
 	"strings"
 )
 
-// Usuario representa a una persona dentro del sistema de e-commerce.
 // Sus campos están encapsulados (minúscula) para garantizar validaciones mediante constructores y setters.
 type Usuario struct {
 	nombre string
@@ -99,4 +98,14 @@ func (g GestorUsuarios) ConsultarUsuarios() {
 	for _, u := range g.registros {
 		fmt.Printf("  • %s | Correo: %s | Rol: %s | Activo: %t\n", u.Nombre(), u.Email(), u.Rol(), u.Activo())
 	}
+}
+func (g *GestorUsuarios) ObtenerTodos() []*Usuario {
+
+	lista := make([]*Usuario, 0)
+
+	for _, u := range g.registros {
+		lista = append(lista, u)
+	}
+
+	return lista
 }
