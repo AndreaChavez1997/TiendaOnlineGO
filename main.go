@@ -36,7 +36,7 @@ func main() {
 	pedidos := make(map[int]*compras.Pedido)
 	siguienteIDPedido := 1001
 
-	// Datos iniciales precargados para pruebas 
+	// Datos iniciales precargados para pruebas
 	andrea, err := usuarios.NewUsuario("Andrea", "andrea@tiendaandy.com", "Administrador")
 	if err != nil {
 		log.Fatal(err)
@@ -59,20 +59,20 @@ func main() {
 	_ = inventario.RegistrarProducto(p2)
 	_ = inventario.RegistrarProducto(p3)
 	// =================================
-// PEDIDO DE PRUEBA
-// =================================
-//
-// Se registra un pedido inicial para poder
-// probar los endpoints GET /pedidos y
-// GET /pedido?id=1001.
+	// PEDIDO DE PRUEBA
+	// =================================
+	//
+	// Se registra un pedido inicial para poder
+	// probar los endpoints GET /pedidos y
+	// GET /pedido?id=1001.
 
 	pedidoPruebaCliente, _ := usuarios.NewUsuario(
-	"ClientePrueba",
-	"cliente@correo.com",
-	"Cliente",
-)
+		"ClientePrueba",
+		"cliente@correo.com",
+		"Cliente",
+	)
 
-pedidoPrueba := &compras.Pedido{}
+	pedidoPrueba := &compras.Pedido{}
 
 	// Menú principal de inicio de sesión
 	for {
@@ -327,15 +327,15 @@ func menuCliente(
 			if err != nil {
 				fmt.Println("ID inválido.")
 				continue
-						}
+			}
 			if err := gestorPagos.ConsultarEnvio(idPedido); err != nil {
 				fmt.Println("Aviso:", err)
-						}
+			}
 		case "0":
 			fmt.Println("Cerrando sesión de Cliente...")
 			return
-			default:
+		default:
 			fmt.Println("Opción no válida.")
-					}
-			}
+		}
+	}
 }

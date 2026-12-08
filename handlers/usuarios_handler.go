@@ -43,6 +43,7 @@ func (h *UsuarioHandler) GetUsuarios(
 
 	json.NewEncoder(w).Encode(respuesta)
 }
+
 // POST /usuarios
 func (h *UsuarioHandler) CrearUsuario(
 	w http.ResponseWriter,

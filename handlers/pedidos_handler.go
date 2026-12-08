@@ -124,10 +124,10 @@ func (h *PedidoHandler) CrearPedido(
 ) {
 
 	type PedidoRequest struct {
-		ID       int     `json:"id"`
-		Cliente  string  `json:"cliente"`
-		Email    string  `json:"email"`
-		Total    float64 `json:"total"`
+		ID      int     `json:"id"`
+		Cliente string  `json:"cliente"`
+		Email   string  `json:"email"`
+		Total   float64 `json:"total"`
 	}
 
 	var req PedidoRequest

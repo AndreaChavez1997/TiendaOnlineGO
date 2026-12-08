@@ -109,6 +109,7 @@ func (p *Pedido) SetEstado(nuevoEstado string) error {
 	p.estado = nuevoEstado
 	return nil
 }
+
 // NewPedido crea una nueva instancia de Pedido aplicando las mismas
 // validaciones utilizadas en la generación desde el carrito.
 //
@@ -133,9 +134,9 @@ func NewPedido(
 	}
 
 	return &Pedido{
-		id:       id,
-		cliente:  cliente,
-		total:    total,
-		estado:   "Pendiente de Pago",
+		id:      id,
+		cliente: cliente,
+		total:   total,
+		estado:  "Pendiente de Pago",
 	}, nil
 }

@@ -15,9 +15,13 @@ func main() {
 	// =================================
 	// GESTORES DEL SISTEMA
 	// =================================
+	//
+	// Cada gestor almacena y administra
+	// una entidad principal del sistema.
 
 	gestorUsuarios := usuarios.NewGestorUsuarios()
 	inventario := productos.NewInventario()
+	gestorPedidos := compras.NewGestorPedidos()
 
 	// =================================
 	// USUARIOS DE PRUEBA
@@ -59,47 +63,45 @@ func main() {
 	_ = inventario.RegistrarProducto(p1)
 	_ = inventario.RegistrarProducto(p2)
 
-// =================================
-// PEDIDO DE PRUEBA
-// =================================
-//
-// Se registra un pedido inicial para poder
-// probar los endpoints GET /pedidos y
-// GET /pedido?id=1001.
+	// =================================
+	// PEDIDO DE PRUEBA
+	// =================================
+	//
+	// Este pedido permite probar los
+	// servicios GET /pedidos y
+	// GET /pedido?id=1001.
 
-clientePedido, _ := usuarios.NewUsuario(
-	"ClientePedido",
-	"pedido@correo.com",
-	"Cliente",
-)
+	clientePedido, _ := usuarios.NewUsuario(
+		"ClientePedido",
+		"pedido@correo.com",
+		"Cliente",
+	)
 
-pedidoPrueba, _ := compras.NewPedido(
-	1001,
-	clientePedido,
-	75.50,
-)
+	pedidoPrueba, _ := compras.NewPedido(
+		1001,
+		clientePedido,
+		75.50,
+	)
 
-gestorPedidos.RegistrarPedido(
-	pedidoPrueba,
-)
-
-
+	gestorPedidos.RegistrarPedido(
+		pedidoPrueba,
+	)
 
 	// =================================
-// HANDLERS
-// =================================
+	// HANDLERS
+	// =================================
 
-usuarioHandler := handlers.NewUsuarioHandler(
-	gestorUsuarios,
-)
+	usuarioHandler := handlers.NewUsuarioHandler(
+		gestorUsuarios,
+	)
 
-productoHandler := handlers.NewProductoHandler(
-	inventario,
-)
+	productoHandler := handlers.NewProductoHandler(
+		inventario,
+	)
 
-pedidoHandler := handlers.NewPedidoHandler(
-	gestorPedidos,
-)
+	pedidoHandler := handlers.NewPedidoHandler(
+		gestorPedidos,
+	)
 
 	// =================================
 	// RUTA PRINCIPAL
@@ -211,20 +213,81 @@ pedidoHandler := handlers.NewPedidoHandler(
 		},
 	)
 
-	log.Println("Servidor iniciado en puerto 8080")
-	log.Println("GET    /usuarios")
-	log.Println("POST   /usuarios")
-	log.Println("GET    /productos")
-	log.Println("POST   /productos")
-	log.Println("PUT    /productos")
-	log.Println("DELETE /productos")
+	// =================================
+	// PEDIDOS
+	// GET /pedidos
+	// =================================
+
+	http.HandleFunc(
+		"/pedidos",
+		func(
+			w http.ResponseWriter,
+			r *http.Request,
+		) {
+
+			switch r.Method {
+
+			case http.MethodGet:
+
+				pedidoHandler.GetPedidos(
+					w,
+					r,
+				)
+
+			default:
+
+				http.Error(
+					w,
+					"Metodo no permitido",
+					http.StatusMethodNotAllowed,
+				)
+			}
+		},
+	)
 
 	// =================================
-	// MENSAJES DE INICIO DEL SERVIDOR
+	// PEDIDO
+	// GET  /pedido?id=1001
+	// POST /pedido
 	// =================================
-	//
-	// Estos mensajes muestran los servicios
-	// REST actualmente disponibles.
+
+	http.HandleFunc(
+		"/pedido",
+		func(
+			w http.ResponseWriter,
+			r *http.Request,
+		) {
+
+			switch r.Method {
+
+			case http.MethodGet:
+
+				pedidoHandler.GetPedidoPorID(
+					w,
+					r,
+				)
+
+			case http.MethodPost:
+
+				pedidoHandler.CrearPedido(
+					w,
+					r,
+				)
+
+			default:
+
+				http.Error(
+					w,
+					"Metodo no permitido",
+					http.StatusMethodNotAllowed,
+				)
+			}
+		},
+	)
+
+	// =================================
+	// INFORMACIÓN DE INICIO
+	// =================================
 
 	log.Println("Servidor iniciado en puerto 8080")
 
@@ -241,7 +304,7 @@ pedidoHandler := handlers.NewPedidoHandler(
 	log.Println("POST   /pedido")
 
 	// =================================
-	// INICIO DEL SERVIDOR HTTP
+	// INICIO DEL SERVIDOR
 	// =================================
 
 	log.Fatal(
@@ -250,6 +313,4 @@ pedidoHandler := handlers.NewPedidoHandler(
 			nil,
 		),
 	)
-}
-
 }
