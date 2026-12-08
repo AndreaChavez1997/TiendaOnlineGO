@@ -145,3 +145,19 @@ func (inv Inventario) ConsultarProductos() {
 		fmt.Printf("  • %s [%s] | Precio: $%.2f | Stock: %d\n", p.Nombre(), p.Categoria(), p.Precio(), p.Stock())
 	}
 }
+
+// ObtenerTodos devuelve una colección de todos los productos
+// registrados dentro del inventario.
+//
+// Se utiliza principalmente por los servicios web para generar
+// respuestas JSON.
+func (inv *Inventario) ObtenerTodos() []*Producto {
+
+	lista := make([]*Producto, 0)
+
+	for _, producto := range inv.catalogo {
+		lista = append(lista, producto)
+	}
+
+	return lista
+}

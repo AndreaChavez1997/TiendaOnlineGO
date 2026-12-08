@@ -1,5 +1,6 @@
 package usuarios
 
+// UsuarioDTO define la estructura JSON que será enviada al cliente.
 type UsuarioDTO struct {
 	Nombre string `json:"nombre"`
 	Email  string `json:"email"`
@@ -7,6 +8,7 @@ type UsuarioDTO struct {
 	Activo bool   `json:"activo"`
 }
 
+// ToDTO convierte un Usuario encapsulado a un DTO serializable.
 func (u *Usuario) ToDTO() UsuarioDTO {
 	return UsuarioDTO{
 		Nombre: u.Nombre(),

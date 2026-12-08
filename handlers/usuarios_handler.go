@@ -43,3 +43,75 @@ func (h *UsuarioHandler) GetUsuarios(
 
 	json.NewEncoder(w).Encode(respuesta)
 }
+// POST /usuarios
+func (h *UsuarioHandler) CrearUsuario(
+	w http.ResponseWriter,
+	r *http.Request,
+) {
+
+	type UsuarioRequest struct {
+		Nombre string `json:"nombre"`
+		Email  string `json:"email"`
+		Rol    string `json:"rol"`
+	}
+
+	var req UsuarioRequest
+
+	err := json.NewDecoder(
+		r.Body,
+	).Decode(&req)
+
+	if err != nil {
+
+		http.Error(
+			w,
+			"JSON inválido",
+			http.StatusBadRequest,
+		)
+
+		return
+	}
+
+	usuario, err := usuarios.NewUsuario(
+		req.Nombre,
+		req.Email,
+		req.Rol,
+	)
+
+	if err != nil {
+
+		http.Error(
+			w,
+			err.Error(),
+			http.StatusBadRequest,
+		)
+
+		return
+	}
+
+	err = h.Gestor.Registrar(usuario)
+
+	if err != nil {
+
+		http.Error(
+			w,
+			err.Error(),
+			http.StatusConflict,
+		)
+
+		return
+	}
+
+	w.Header().Set(
+		"Content-Type",
+		"application/json",
+	)
+
+	w.WriteHeader(
+		http.StatusCreated,
+	)
+
+	json.NewEncoder(w).Encode(
+		usuario.ToDTO(),
+	)
+}

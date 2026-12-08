@@ -5,12 +5,22 @@ import (
 	"net/http"
 
 	"github.com/AndreaChavez1997/AprendizajeAutonomo1ACH/handlers"
+	"github.com/AndreaChavez1997/AprendizajeAutonomo1ACH/productos"
 	"github.com/AndreaChavez1997/AprendizajeAutonomo1ACH/usuarios"
 )
 
 func main() {
 
+	// =================================
+	// GESTORES DEL SISTEMA
+	// =================================
+
 	gestorUsuarios := usuarios.NewGestorUsuarios()
+	inventario := productos.NewInventario()
+
+	// =================================
+	// USUARIOS DE PRUEBA
+	// =================================
 
 	andrea, _ := usuarios.NewUsuario(
 		"Andrea",
@@ -27,18 +37,156 @@ func main() {
 	_ = gestorUsuarios.Registrar(andrea)
 	_ = gestorUsuarios.Registrar(valery)
 
+	// =================================
+	// PRODUCTOS DE PRUEBA
+	// =================================
+
+	p1, _ := productos.NewProducto(
+		"Blusa Formal",
+		"Blusas",
+		35.50,
+		10,
+	)
+
+	p2, _ := productos.NewProducto(
+		"Mom Jean",
+		"Pantalones",
+		39.80,
+		5,
+	)
+
+	_ = inventario.RegistrarProducto(p1)
+	_ = inventario.RegistrarProducto(p2)
+
+	// =================================
+	// HANDLERS
+	// =================================
+
 	usuarioHandler := handlers.NewUsuarioHandler(
 		gestorUsuarios,
 	)
 
-	http.HandleFunc(
-		"/usuarios",
-		usuarioHandler.GetUsuarios,
+	productoHandler := handlers.NewProductoHandler(
+		inventario,
 	)
 
-	log.Println(
-		"Servidor iniciado en puerto 8080",
+	// =================================
+	// RUTA PRINCIPAL
+	// =================================
+
+	http.HandleFunc("/", func(
+		w http.ResponseWriter,
+		r *http.Request,
+	) {
+
+		w.Write(
+			[]byte("API Tienda Online Andy"),
+		)
+	})
+
+	// =================================
+	// USUARIOS
+	// GET /usuarios
+	// POST /usuarios
+	// =================================
+
+	http.HandleFunc(
+		"/usuarios",
+		func(
+			w http.ResponseWriter,
+			r *http.Request,
+		) {
+
+			switch r.Method {
+
+			case http.MethodGet:
+
+				usuarioHandler.GetUsuarios(
+					w,
+					r,
+				)
+
+			case http.MethodPost:
+
+				usuarioHandler.CrearUsuario(
+					w,
+					r,
+				)
+
+			default:
+
+				http.Error(
+					w,
+					"Metodo no permitido",
+					http.StatusMethodNotAllowed,
+				)
+			}
+		},
 	)
+
+	// =================================
+	// PRODUCTOS
+	// GET /productos
+	// POST /productos
+	// PUT /productos
+	// DELETE /productos
+	// =================================
+
+	http.HandleFunc(
+		"/productos",
+		func(
+			w http.ResponseWriter,
+			r *http.Request,
+		) {
+
+			switch r.Method {
+
+			case http.MethodGet:
+
+				productoHandler.GetProductos(
+					w,
+					r,
+				)
+
+			case http.MethodPost:
+
+				productoHandler.CrearProducto(
+					w,
+					r,
+				)
+
+			case http.MethodPut:
+
+				productoHandler.ActualizarProducto(
+					w,
+					r,
+				)
+
+			case http.MethodDelete:
+
+				productoHandler.EliminarProducto(
+					w,
+					r,
+				)
+
+			default:
+
+				http.Error(
+					w,
+					"Metodo no permitido",
+					http.StatusMethodNotAllowed,
+				)
+			}
+		},
+	)
+
+	log.Println("Servidor iniciado en puerto 8080")
+	log.Println("GET    /usuarios")
+	log.Println("POST   /usuarios")
+	log.Println("GET    /productos")
+	log.Println("POST   /productos")
+	log.Println("PUT    /productos")
+	log.Println("DELETE /productos")
 
 	log.Fatal(
 		http.ListenAndServe(
