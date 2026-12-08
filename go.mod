@@ -1,4 +1,4 @@
 module github.com/AndreaChavez1997/AprendizajeAutonomo1ACH
 
-go 1.27.4
+go 1.27
 
