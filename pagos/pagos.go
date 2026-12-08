@@ -6,7 +6,7 @@ import (
 	"fmt"
 )
 
-// MetodoPago define el contrato polimórfico que toda pasarela de pago debe implementar:
+// MetodoPago define el contrato polimórfico que todo método de pago debe implementar:
 // procesar el cobro, identificarse y enviar una notificación al correo del cliente.
 type MetodoPago interface {
 	ProcesarPago(monto float64) error

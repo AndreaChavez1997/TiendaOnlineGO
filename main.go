@@ -63,7 +63,7 @@ func main() {
 		fmt.Println("\n==========================================")
 		fmt.Println("   SISTEMA E-COMMERCE: TIENDA ONLINE ANDY ")
 		fmt.Println("==========================================")
-		fmt.Println("Usuarios precargados: 'Andrea' (Administrador) | 'Valery' (Cliente)")
+		fmt.Println("Usuarios: (Administrador) | (Cliente)")
 		nombreUsuario := leerTexto(scanner, "Ingresa tu nombre de usuario (o escribe 'salir'): ")
 
 		if strings.EqualFold(nombreUsuario, "salir") {
@@ -309,3 +309,17 @@ func menuCliente(
 			idStr := leerTexto(scanner, "Ingresa el ID del pedido para consultar su envío: ")
 			idPedido, err := strconv.Atoi(idStr)
 			if err != nil {
+				fmt.Println("ID inválido.")
+				continue
+			}
+			if err := gestorPagos.ConsultarEnvio(idPedido); err != nil {
+				fmt.Println("Aviso:", err)
+			}
+		case "0":
+			fmt.Println("Cerrando sesión de Cliente...")
+			return
+		default:
+			fmt.Println("Opción no válida.")
+		}
+	}
+}

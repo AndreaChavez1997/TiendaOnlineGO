@@ -34,7 +34,7 @@ func NewProducto(nombre, categoria string, precio float64, stock int) (*Producto
 	}, nil
 }
 
-// Getters estilo Go
+// Getters 
 func (p Producto) Nombre() string    { return p.nombre }
 func (p Producto) Categoria() string { return p.categoria }
 func (p Producto) Precio() float64   { return p.precio }
