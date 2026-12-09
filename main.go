@@ -66,13 +66,9 @@ func main() {
 	// probar los endpoints GET /pedidos y
 	// GET /pedido?id=1001.
 
-	pedidoPruebaCliente, _ := usuarios.NewUsuario(
-		"ClientePrueba",
-		"cliente@correo.com",
-		"Cliente",
-	)
+	
 
-	pedidoPrueba := &compras.Pedido{}
+	
 
 	// Menú principal de inicio de sesión
 	for {
