@@ -107,12 +107,13 @@ type Transaccion struct {
 
 // GestorPagos administra el historial cronológico (slice) de pagos y envíos.
 type GestorPagos struct {
+	mu            sync.RWMutex
 	transacciones []*Transaccion
 }
 
 // NewGestorPagos inicializa el gestor de pagos.
 func NewGestorPagos() *GestorPagos {
-	mu            sync.RWMutex
+
 	return &GestorPagos{
 		transacciones: make([]*Transaccion, 0),
 	}
@@ -143,15 +144,34 @@ defer gp.mu.Unlock()
 }
 
 // ConsultarEnvio busca el estado logístico de un pedido específico.
-func (gp GestorPagos) ConsultarEnvio(idPedido int) error {
+func (gp *GestorPagos) ConsultarEnvio(
+	idPedido int,
+) error {
+
+	gp.mu.RLock()
+	defer gp.mu.RUnlock()
+
 	for _, t := range gp.transacciones {
+
 		if t.idPedido == idPedido {
-			fmt.Printf("[Envío Pedido #%d] Cliente: %s | Monto: $%.2f (%s) | Estado: %s\n",
-				t.idPedido, t.cliente, t.monto, t.metodo, t.estadoEnvio)
+
+			fmt.Printf(
+				"[Envío Pedido #%d] Cliente: %s | Monto: $%.2f (%s) | Estado: %s\n",
+				t.idPedido,
+				t.cliente,
+				t.monto,
+				t.metodo,
+				t.estadoEnvio,
+			)
+
 			return nil
 		}
 	}
-	return fmt.Errorf("no se encontró envío registrado para el pedido #%d", idPedido)
+
+	return fmt.Errorf(
+		"no se encontró envío registrado para el pedido #%d",
+		idPedido,
+	)
 }
 
 
