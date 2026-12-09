@@ -28,8 +28,8 @@ func main() {
 	gestorUsuarios := usuarios.NewGestorUsuarios()
 	inventario := productos.NewInventario()
 	gestorPagos := pagos.NewGestorPagos()
-	gestorPedidos := compras.NewGestorPedidos()
-
+	
+	
 	// Mapa para conservar el carrito individual de cada cliente entre sesiones
 	carritosPorCliente := make(map[string]*compras.Carrito)
 	// Mapa para almacenar los pedidos generados por ID
