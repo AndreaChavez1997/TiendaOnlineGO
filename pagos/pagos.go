@@ -149,3 +149,35 @@ func (gp GestorPagos) ConsultarEnvio(idPedido int) error {
 	}
 	return fmt.Errorf("no se encontró envío registrado para el pedido #%d", idPedido)
 }
+
+
+// ObtenerTransaccion devuelve la transacción asociada a un pedido.
+func (gp *GestorPagos) ObtenerTransaccion(
+	idPedido int,
+) (*Transaccion, error) {
+
+	for _, t := range gp.transacciones {
+
+		if t.idPedido == idPedido {
+			return t, nil
+		}
+	}
+
+	return nil, fmt.Errorf(
+		"no existe una transacción para el pedido %d",
+		idPedido,
+	)
+}
+
+// ToDTO transforma una transacción interna
+// en una respuesta JSON.
+func (t *Transaccion) ToDTO() TransaccionDTO {
+
+	return TransaccionDTO{
+		IDPedido:    t.idPedido,
+		Cliente:     t.cliente,
+		Monto:       t.monto,
+		Metodo:      t.metodo,
+		EstadoEnvio: t.estadoEnvio,
+	}
+}

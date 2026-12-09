@@ -8,6 +8,7 @@ import (
 	"github.com/AndreaChavez1997/AprendizajeAutonomo1ACH/handlers"
 	"github.com/AndreaChavez1997/AprendizajeAutonomo1ACH/productos"
 	"github.com/AndreaChavez1997/AprendizajeAutonomo1ACH/usuarios"
+	"github.com/AndreaChavez1997/AprendizajeAutonomo1ACH/pagos"
 )
 
 func main() {
@@ -22,6 +23,7 @@ func main() {
 	gestorUsuarios := usuarios.NewGestorUsuarios()
 	inventario := productos.NewInventario()
 	gestorPedidos := compras.NewGestorPedidos()
+	gestorPagos := pagos.NewGestorPagos()
 
 	// =================================
 	// USUARIOS DE PRUEBA
@@ -103,6 +105,9 @@ func main() {
 		gestorPedidos,
 	)
 
+	pagoHandler := handlers.NewPagoHandler(
+	gestorPagos,
+	)
 	// =================================
 	// RUTA PRINCIPAL
 	// =================================
@@ -285,6 +290,70 @@ func main() {
 		},
 	)
 
+// =================================
+// PAGOS
+// POST /pago
+// =================================
+
+http.HandleFunc(
+	"/pago",
+	func(
+		w http.ResponseWriter,
+		r *http.Request,
+	) {
+
+		switch r.Method {
+
+		case http.MethodPost:
+
+			pagoHandler.RegistrarPago(
+				w,
+				r,
+			)
+
+		default:
+
+			http.Error(
+				w,
+				"Metodo no permitido",
+				http.StatusMethodNotAllowed,
+			)
+		}
+	},
+)
+
+// =================================
+// ENVIOS
+// GET /envio?id=1001
+// =================================
+
+http.HandleFunc(
+	"/envio",
+	func(
+		w http.ResponseWriter,
+		r *http.Request,
+	) {
+
+		switch r.Method {
+
+		case http.MethodGet:
+
+			pagoHandler.ConsultarEnvio(
+				w,
+				r,
+			)
+
+		default:
+
+			http.Error(
+				w,
+				"Metodo no permitido",
+				http.StatusMethodNotAllowed,
+			)
+		}
+	},
+)
+
 	// =================================
 	// INFORMACIÓN DE INICIO
 	// =================================
@@ -302,6 +371,12 @@ func main() {
 	log.Println("GET    /pedidos")
 	log.Println("GET    /pedido?id=1001")
 	log.Println("POST   /pedido")
+
+	log.Println("GET    /pedido?id=1001")
+	log.Println("POST   /pedido")
+
+	log.Println("POST   /pago")
+	log.Println("GET    /envio?id=1001")
 
 	// =================================
 	// INICIO DEL SERVIDOR
