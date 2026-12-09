@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"strings"
+	"sync"
 )
 
 // Sus campos están encapsulados (minúscula) para garantizar validaciones mediante constructores y setters.
@@ -61,6 +62,7 @@ func (u *Usuario) CerrarSesion() {
 
 // GestorUsuarios almacena los usuarios en un map indexado por nombre para búsquedas rápidas O(1).
 type GestorUsuarios struct {
+	mu        sync.RWMutex
 	registros map[string]*Usuario
 }
 
@@ -73,22 +75,43 @@ func NewGestorUsuarios() *GestorUsuarios {
 
 // Registrar añade un usuario verificando que no exista duplicado.
 func (g *GestorUsuarios) Registrar(u *Usuario) error {
+
+	g.mu.Lock()
+	defer g.mu.Unlock()
+
 	if u == nil {
 		return errors.New("usuario nulo")
 	}
+
 	if _, existe := g.registros[u.Nombre()]; existe {
-		return fmt.Errorf("el usuario '%s' ya está registrado", u.Nombre())
+		return fmt.Errorf(
+			"el usuario '%s' ya está registrado",
+			u.Nombre(),
+		)
 	}
+
 	g.registros[u.Nombre()] = u
+
 	return nil
 }
 
 // BuscarPorNombre recupera un usuario del map o retorna error si no existe.
-func (g GestorUsuarios) BuscarPorNombre(nombre string) (*Usuario, error) {
+func (g *GestorUsuarios) BuscarPorNombre(
+	nombre string,
+) (*Usuario, error) {
+
+	g.mu.RLock()
+	defer g.mu.RUnlock()
+
 	u, existe := g.registros[nombre]
+
 	if !existe {
-		return nil, fmt.Errorf("usuario '%s' no encontrado", nombre)
+		return nil, fmt.Errorf(
+			"usuario '%s' no encontrado",
+			nombre,
+		)
 	}
+
 	return u, nil
 }
 
@@ -101,10 +124,13 @@ func (g GestorUsuarios) ConsultarUsuarios() {
 }
 func (g *GestorUsuarios) ObtenerTodos() []*Usuario {
 
+	g.mu.RLock()
+	defer g.mu.RUnlock()
+
 	lista := make([]*Usuario, 0)
 
-	for _, u := range g.registros {
-		lista = append(lista, u)
+	for _, usuario := range g.registros {
+		lista = append(lista, usuario)
 	}
 
 	return lista

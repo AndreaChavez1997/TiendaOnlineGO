@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"strings"
+	"sync"
 )
 
 // Producto modela una prenda de vestir con atributos encapsulados.
@@ -79,6 +80,7 @@ func (p *Producto) DevolverStock(cantidad int) {
 
 // Inventario almacena los productos en un map indexado por nombre para acceso directo.
 type Inventario struct {
+	mu       sync.RWMutex  //Concurrencia
 	catalogo map[string]*Producto
 }
 
@@ -91,6 +93,8 @@ func NewInventario() *Inventario {
 
 // RegistrarProducto añade una nueva prenda verificando que no esté duplicada.
 func (inv *Inventario) RegistrarProducto(p *Producto) error {
+	inv.mu.Lock()
+	defer inv.mu.Unlock()
 	if p == nil {
 		return errors.New("producto inválido")
 	}
@@ -103,6 +107,8 @@ func (inv *Inventario) RegistrarProducto(p *Producto) error {
 
 // ObtenerProducto busca una prenda por su clave en el mapa.
 func (inv Inventario) ObtenerProducto(nombre string) (*Producto, error) {
+	inv.mu.RLock()
+	defer inv.mu.RUnlock()
 	p, existe := inv.catalogo[nombre]
 	if !existe {
 		return nil, fmt.Errorf("el producto '%s' no existe en el catálogo", nombre)
@@ -127,6 +133,8 @@ func (inv *Inventario) ActualizarProducto(nombre string, nuevoPrecio float64, nu
 
 // EliminarProducto remueve una prenda del mapa usando delete.
 func (inv *Inventario) EliminarProducto(nombre string) error {
+	inv.mu.Lock()
+	defer inv.mu.Unlock()
 	if _, existe := inv.catalogo[nombre]; !existe {
 		return fmt.Errorf("no se puede eliminar: '%s' no existe", nombre)
 	}
@@ -152,6 +160,8 @@ func (inv Inventario) ConsultarProductos() {
 // Se utiliza principalmente por los servicios web para generar
 // respuestas JSON.
 func (inv *Inventario) ObtenerTodos() []*Producto {
+	inv.mu.RLock()
+	defer inv.mu.RUnlock()
 
 	lista := make([]*Producto, 0)
 

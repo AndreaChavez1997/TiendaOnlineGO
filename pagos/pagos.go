@@ -4,6 +4,7 @@ package pagos
 import (
 	"errors"
 	"fmt"
+	"sync"
 )
 
 // MetodoPago define el contrato polimórfico que todo método de pago debe implementar:
@@ -111,6 +112,7 @@ type GestorPagos struct {
 
 // NewGestorPagos inicializa el gestor de pagos.
 func NewGestorPagos() *GestorPagos {
+	mu            sync.RWMutex
 	return &GestorPagos{
 		transacciones: make([]*Transaccion, 0),
 	}
@@ -118,6 +120,8 @@ func NewGestorPagos() *GestorPagos {
 
 // RegistrarPago ejecuta polimórficamente tanto el cobro como el envío de la notificación por correo.
 func (gp *GestorPagos) RegistrarPago(idPedido int, cliente, email string, monto float64, metodo MetodoPago) error {
+	gp.mu.Lock()
+defer gp.mu.Unlock()
 	if metodo == nil {
 		return errors.New("método de pago inválido")
 	}
@@ -155,6 +159,8 @@ func (gp GestorPagos) ConsultarEnvio(idPedido int) error {
 func (gp *GestorPagos) ObtenerTransaccion(
 	idPedido int,
 ) (*Transaccion, error) {
+	gp.mu.RLock()
+	defer gp.mu.RUnlock()
 
 	for _, t := range gp.transacciones {
 
